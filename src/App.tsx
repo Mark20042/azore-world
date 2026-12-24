@@ -8,8 +8,11 @@ import { playClickSound } from './utils/audio';
 import { InstructionsModal } from './components/InstructionsModal';
 import { AzoreIntro } from './components/AzoreIntro';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
+import { UsernameGate } from './components/UsernameGate';
+import { LeaderboardModal } from './components/LeaderboardModal';
+import { submitScore, loadPlayerName, savePlayerName } from './utils/leaderboard';
 import { Player } from '@lottiefiles/react-lottie-player';
-type BootPhase = 'intro' | 'instructions' | 'ready';
+type BootPhase = 'intro' | 'name' | 'instructions' | 'ready';
 export function App() {
   const [wins, setWins] = useState(0);
   const [losses, setLosses] = useState(0);
@@ -34,6 +37,8 @@ export function App() {
   const [adminMode, setAdminMode] = useState(false);
   const [hintsRemaining, setHintsRemaining] = useState(3);
   const [devClickCount, setDevClickCount] = useState(0);
+  const [playerName, setPlayerName] = useState(() => loadPlayerName());
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
   const firstVisitRef = useRef(false);
   useEffect(() => {
     const migrate = (newKey: string, oldKey: string) => {
@@ -89,8 +94,13 @@ export function App() {
     localStorage.setItem('azore_world_highest_streak', newHighest.toString());
     localStorage.setItem('azore_world_hints', newHints.toString());
 
+    // Save the player's best score to the leaderboard when their Best streak improves.
+    if (isWin && playerName && newHighest >= 3) {
+      void submitScore(playerName, newHighest, newWins);
+    }
+
     setMapPreset(prev => generateRandomMap(prev.id, newWins));
-  }, [wins, losses, winstreak, highestStreak, hintsRemaining]);
+  }, [wins, losses, winstreak, highestStreak, hintsRemaining, playerName]);
   const isDark = lighting === 'cyber';
   const skyBackground = LIGHTING_PALETTES[lighting].skyBg;
   const requestReset = () => {
@@ -126,6 +136,15 @@ export function App() {
     setPhase('ready');
   };
   const handleIntroComplete = useCallback(() => {
+    if (!loadPlayerName()) {
+      setPhase('name');
+      return;
+    }
+    setPhase(firstVisitRef.current ? 'instructions' : 'ready');
+  }, []);
+  const handleNameConfirm = useCallback((name: string) => {
+    savePlayerName(name);
+    setPlayerName(name);
     setPhase(firstVisitRef.current ? 'instructions' : 'ready');
   }, []);
   return (
@@ -213,6 +232,16 @@ export function App() {
         setHintsRemaining={setHintsRemaining}
       />
       <div className="top-right-controls" style={{ display: 'flex', gap: '12px', zIndex: 100, alignItems: 'center' }}>
+        <button
+          onClick={() => { playClickSound(false); setShowLeaderboard(true); }}
+          className="stat-pill rank-pill"
+          title="Leaderboard & Rankings"
+          aria-label="Open leaderboard"
+          style={{ pointerEvents: 'auto' }}
+        >
+          <Trophy size={16} />
+          <span>{playerName || 'Ranks'}</span>
+        </button>
         <button 
           onClick={() => setIsMuted(prev => !prev)}
           className="stat-pill volume-btn"
@@ -235,9 +264,25 @@ export function App() {
           </span>
         </button>
       </div>
-      {/* Azore World boot: intro → instructions (first visit) → world */}
+      {/* Azore World boot: intro → username → instructions (first visit) → world */}
       {phase === 'intro' && <AzoreIntro onComplete={handleIntroComplete} />}
+      {phase === 'name' && (
+        <UsernameGate
+          initialName={playerName}
+          onConfirm={handleNameConfirm}
+          onViewLeaderboard={() => { playClickSound(false); setShowLeaderboard(true); }}
+        />
+      )}
       {phase === 'instructions' && <InstructionsModal onClose={closeInstructions} />}
+      {showLeaderboard && (
+        <LeaderboardModal
+          playerName={playerName}
+          playerBest={highestStreak}
+          playerWins={wins}
+          onChangeName={playerName ? () => { setShowLeaderboard(false); setPhase('name'); } : undefined}
+          onClose={() => setShowLeaderboard(false)}
+        />
+      )}
       
       {/* Modals */}
       {showResetConfirm && (

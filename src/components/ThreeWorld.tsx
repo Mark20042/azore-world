@@ -778,6 +778,20 @@ export const ThreeWorld: React.FC<ThreeWorldProps> = ({
       mode: () => modeRef.current,
       overlay: () => overlayRef.current,
       traps: () => presetRef.current.tiles.filter(t => t.isTrap).map(t => ({ x: t.x, y: t.y, z: t.z })),
+      goal: () => ({ ...presetRef.current.goalPos }),
+      tiles: () => presetRef.current.tiles.map(t => ({
+        x: t.x,
+        y: t.y,
+        z: t.z,
+        walkable: t.walkable,
+        isGoal: !!t.isGoal,
+        isTrap: !!t.isTrap,
+        collapsed: !!(t as any).isCollapsed
+      })),
+      pickAt: (x: number, y: number) => {
+        const t = pickTile(x, y);
+        return t ? { x: t.x, y: t.y } : null;
+      },
       tileScreen: (x: number, y: number, z: number) => {
         const camera = cameraRef.current;
         const mount = mountRef.current;

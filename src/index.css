@@ -1353,3 +1353,829 @@ html, body, #root {
 .game-toast {
   z-index: 9999 !important;
 }
+
+/* ==========================================================================
+   LEADERBOARD + USERNAME GATE
+   ========================================================================== */
+.rank-pill {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  transition: all 0.2s ease !important;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rank-pill svg {
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+.rank-pill:hover {
+  background: #020617 !important;
+  transform: translateY(-2px) !important;
+}
+
+.az-lb-card {
+  max-width: 460px !important;
+  padding: 26px 22px !important;
+  align-items: stretch !important;
+  position: relative;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+}
+
+.az-lb-card .azore-step-title {
+  text-align: center;
+  margin-bottom: 10px !important;
+}
+
+.az-lb-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: #f1f5f9;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.az-lb-close:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.az-lb-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.az-lb-head-row .azore-step-title {
+  text-align: left;
+  margin-bottom: 10px !important;
+  font-size: 28px !important;
+}
+
+.az-lb-refresh {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  margin-top: 4px;
+  margin-right: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #f1f5f9;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.az-lb-refresh:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.az-lb-spin {
+  animation: azLbSpin 0.8s linear infinite;
+}
+
+@keyframes azLbSpin {
+  to { transform: rotate(360deg); }
+}
+
+.az-name-input {
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 18px;
+  border: 2px solid #bae6fd;
+  background: #f8fafc;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 17px;
+  color: #0f172a;
+  outline: none;
+  text-align: center;
+  margin: 4px 0 6px;
+  box-sizing: border-box;
+}
+
+.az-name-input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
+}
+
+.az-name-hint {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748b;
+  margin: 4px 0 18px;
+  text-align: center;
+}
+
+.az-name-error {
+  color: #dc2626;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin: -8px 0 12px;
+  text-align: center;
+}
+
+.az-lb-rank {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), rgba(56, 189, 248, 0.12));
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  margin: 2px 0 14px;
+  text-align: left;
+}
+
+.az-lb-rank--empty {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(56, 189, 248, 0.1));
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.az-lb-rank-icon {
+  font-size: 24px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.az-lb-rank-text {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.az-lb-rank-text small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.az-lb-head,
+.az-lb-row {
+  display: grid;
+  grid-template-columns: 46px 1fr 68px 58px;
+  align-items: center;
+  gap: 6px;
+}
+
+.az-lb-head {
+  padding: 0 12px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.az-lb-head span:nth-child(3),
+.az-lb-head span:nth-child(4) {
+  text-align: right;
+}
+
+.az-lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: min(300px, 34vh);
+  overflow-y: auto;
+  padding-right: 4px;
+  margin-bottom: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.az-lb-row {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.az-lb-row.me {
+  background: linear-gradient(135deg, #dcfce7, #e0f2fe);
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35);
+}
+
+.az-lb-pos {
+  font-size: 15px;
+  font-weight: 800;
+  color: #475569;
+}
+
+.az-lb-name {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.az-lb-you {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #22c55e;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.az-lb-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.az-lb-best {
+  color: #ea580c;
+}
+
+.az-lb-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.az-lb-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.az-lb-card .azore-step-actions {
+  margin-top: auto;
+}
+
+/* Short landscape phone screens: keep the leaderboard card compact */
+@media (max-height: 540px) {
+  .az-lb-card {
+    max-width: 520px !important;
+    padding: 14px 18px !important;
+  }
+
+  .az-lb-card .azore-step-title,
+  .az-lb-head-row .azore-step-title {
+    font-size: 23px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .az-lb-card .azore-step-text {
+    font-size: 13px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .az-lb-rank {
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+
+  .az-lb-list {
+    max-height: 118px;
+    gap: 4px;
+  }
+
+  .az-lb-row {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .az-lb-note {
+    margin-bottom: 8px;
+  }
+
+  .az-lb-card .azore-step-btn {
+    padding: 9px 16px;
+    font-size: 14px;
+  }
+
+  .az-name-hint {
+    margin-bottom: 10px;
+  }
+}
+
+/* ==========================================================================
+   LEADERBOARD V2 — PODIUM + CLEAN ROWS
+   ========================================================================== */
+.az-lb-card.az-lb-board-card {
+  max-width: 500px !important;
+  width: 100%;
+  padding: 18px 18px 16px !important;
+  display: flex !important;
+  flex-direction: column;
+  gap: 10px;
+  height: min(660px, calc(100vh - 24px));
+  overflow: hidden !important;
+  border-radius: 30px !important;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(56, 189, 248, 0.14), transparent 55%),
+    radial-gradient(110% 70% at 100% 0%, rgba(250, 204, 21, 0.16), transparent 55%),
+    rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 24px 70px rgba(2, 132, 199, 0.25), inset 0 2px 10px rgba(255, 255, 255, 0.9) !important;
+}
+
+.az-lb-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.az-lb-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  box-shadow: 0 6px 14px rgba(249, 115, 22, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+.az-lb-titles {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  margin-right: auto;
+  min-width: 0;
+}
+
+.az-lb-card.az-lb-board-card .az-lb-titles .azore-step-title {
+  font-size: 25px !important;
+  text-align: left !important;
+  margin: 3px 0 0 !important;
+  letter-spacing: 1px !important;
+}
+
+.az-lb-count {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.az-lb-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #f1f5f9;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.az-lb-icon-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+  transform: translateY(-1px);
+}
+
+.az-lb-podium {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr 1fr;
+  gap: 8px;
+  align-items: end;
+  flex-shrink: 0;
+}
+
+.az-lb-pod {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 10px 8px 9px;
+  border-radius: 18px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  min-width: 0;
+}
+
+.az-lb-pod--1 {
+  background: linear-gradient(180deg, #fff7d6, #ffedb0);
+  border-color: #fcd34d;
+  box-shadow: 0 8px 18px rgba(245, 158, 11, 0.22);
+  padding-top: 13px;
+}
+
+.az-lb-pod--2 {
+  background: linear-gradient(180deg, #f8fbff, #e8f1fb);
+  border-color: #cbd5e1;
+}
+
+.az-lb-pod--3 {
+  background: linear-gradient(180deg, #fff5ec, #ffe7d2);
+  border-color: #fdba74;
+}
+
+.az-lb-pod.me {
+  box-shadow: 0 0 0 2px #22c55e, 0 8px 18px rgba(34, 197, 94, 0.25);
+}
+
+.az-lb-pod-ava {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+
+.az-lb-pod--1 .az-lb-pod-ava {
+  width: 42px;
+  height: 42px;
+  font-size: 15px;
+}
+
+.az-lb-pod-medal {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  font-size: 16px;
+  filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.2));
+}
+
+.az-lb-pod-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.az-lb-pod-best {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #ea580c;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.az-lb-pod-best span {
+  color: #64748b;
+  font-weight: 700;
+}
+
+.az-lb-rank {
+  padding: 8px 12px;
+  border-radius: 16px;
+  margin: 0;
+  gap: 9px;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.az-lb-rank-icon {
+  font-size: 20px;
+}
+
+.az-lb-rank-text {
+  font-size: 13px;
+}
+
+.az-lb-rank-text small {
+  font-size: 11px;
+}
+
+.az-lb-board {
+  flex: 1 1 auto;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 20px;
+  padding: 8px 5px 6px 8px;
+}
+
+.az-lb-head {
+  padding: 0 10px 6px;
+  color: #94a3b8;
+  letter-spacing: 0.14em;
+}
+
+.az-lb-head,
+.az-lb-row {
+  grid-template-columns: 44px 1fr 58px 54px;
+  gap: 6px;
+}
+
+.az-lb-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  gap: 5px;
+  margin-bottom: 0;
+  padding-right: 4px;
+  overflow-y: auto;
+}
+
+.az-lb-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.az-lb-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.az-lb-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.az-lb-row {
+  padding: 7px 10px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  font-size: 13.5px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.az-lb-row:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+}
+
+.az-lb-row.top--1 {
+  background: linear-gradient(90deg, #fff8dd, #fffdf5);
+  border-color: #fde68a;
+}
+
+.az-lb-row.top--2 {
+  background: linear-gradient(90deg, #f1f5f9, #fbfdff);
+  border-color: #dbe3ec;
+}
+
+.az-lb-row.top--3 {
+  background: linear-gradient(90deg, #fff1e4, #fffaf4);
+  border-color: #fcd0a4;
+}
+
+.az-lb-row.me {
+  background: linear-gradient(90deg, #dcfce7, #e0f2fe);
+  border-color: #86efac;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3), 0 6px 14px rgba(34, 197, 94, 0.15);
+}
+
+.az-lb-pos {
+  font-size: 13px;
+  font-weight: 800;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.az-lb-row.top .az-lb-pos {
+  font-size: 17px;
+}
+
+.az-lb-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.az-lb-ava {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.az-lb-row .az-lb-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.az-lb-row .az-lb-name .az-lb-you {
+  display: inline-block;
+  margin-left: 5px;
+  vertical-align: 1px;
+}
+
+.az-lb-num {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  font-weight: 800;
+}
+
+.az-lb-best {
+  color: #ea580c;
+}
+
+.az-lb-wins {
+  color: #475569;
+}
+
+.az-lb-wins svg {
+  color: #f59e0b;
+}
+
+.az-lb-note {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.az-lb-card.az-lb-board-card .azore-step-actions {
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.az-lb-card.az-lb-board-card .azore-step-btn {
+  padding: 10px 16px;
+}
+
+@media (max-height: 540px) {
+  .az-lb-card.az-lb-board-card {
+    padding: 10px 12px 10px !important;
+    max-width: 520px !important;
+    gap: 5px;
+    height: calc(100vh - 12px);
+    border-radius: 26px !important;
+  }
+
+  .az-lb-top {
+    gap: 8px;
+  }
+
+  .az-lb-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+  }
+
+  .az-lb-card.az-lb-board-card .az-lb-titles .azore-step-title {
+    font-size: 21px !important;
+  }
+
+  .az-lb-icon-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .az-lb-podium {
+    gap: 6px;
+  }
+
+  .az-lb-pod {
+    padding: 5px 6px 5px;
+    border-radius: 14px;
+    gap: 2px;
+  }
+
+  .az-lb-pod--1 {
+    padding-top: 6px;
+  }
+
+  .az-lb-pod-ava {
+    width: 26px;
+    height: 26px;
+    font-size: 10px;
+  }
+
+  .az-lb-pod--1 .az-lb-pod-ava {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+
+  .az-lb-pod-medal {
+    font-size: 12px;
+    top: -5px;
+    right: -6px;
+  }
+
+  .az-lb-pod-name {
+    font-size: 10.5px;
+  }
+
+  .az-lb-pod-best {
+    font-size: 10px;
+  }
+
+  .az-lb-rank {
+    padding: 5px 10px;
+  }
+
+  .az-lb-rank-icon {
+    font-size: 17px;
+  }
+
+  .az-lb-rank-text {
+    font-size: 12px;
+  }
+
+  .az-lb-rank-text small {
+    font-size: 10px;
+  }
+
+  .az-lb-board {
+    padding: 6px 4px 4px 6px;
+    border-radius: 16px;
+    min-height: 100px;
+  }
+
+  .az-lb-head {
+    padding-bottom: 4px;
+  }
+
+  .az-lb-row {
+    padding: 5px 8px;
+    font-size: 12.5px;
+    border-radius: 11px;
+  }
+
+  .az-lb-row.top .az-lb-pos {
+    font-size: 15px;
+  }
+
+  .az-lb-ava {
+    width: 22px;
+    height: 22px;
+    font-size: 9px;
+  }
+
+  .az-lb-card.az-lb-board-card .azore-step-btn {
+    padding: 8px 14px;
+    font-size: 13.5px;
+  }
+
+  .az-lb-note {
+    font-size: 10px;
+  }
+}
